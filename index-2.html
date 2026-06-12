@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YavuzBot">
+<meta name="theme-color" content="#050c18">
+<link rel="manifest" href="manifest.json">
+<title>YavuzBot</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #050c18;
+  --panel: #080f1e;
+  --border: #0d4f8a;
+  --glow: #00aaff;
+  --text: #c8e4ff;
+  --dim: #4a7aaa;
+  --accent: #ff6b00;
+  --red: #ff3344;
+  --green: #00ffaa;
+  --purple: #aa44ff;
+  --white: #eef6ff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%; height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,100,200,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,100,200,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none; z-index:0;
+}
+
+/* ── SCREENS ── */
+#appShell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg,rgba(0,30,70,0.95),rgba(5,12,24,0.95));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+}
+
+.arc {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle,#fff 0%,#00aaff 30%,#0044aa 60%,#001133 100%);
+  box-shadow: 0 0 12px #00aaff, 0 0 30px #0066cc55;
+  animation: arcPulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes arcPulse {
+  0%,100%{box-shadow:0 0 12px #00aaff,0 0 30px #0066cc55}
+  50%{box-shadow:0 0 22px #00aaff,0 0 55px #0066cc99}
+}
+
+.logo-text { flex:1; min-width:0; }
+.logo-text h1 {
+  font-family:'Orbitron',sans-serif;
+  font-size: 1.05rem; font-weight:900;
+  letter-spacing:.18em;
+  background: linear-gradient(90deg,#00aaff,#fff,#00aaff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-size:200%;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.logo-text p { font-size:.58rem; color:var(--dim); letter-spacing:.12em; text-transform:uppercase; }
+
+.hdr-btns { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+
+.hdr-btn {
+  padding: 5px 9px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background: rgba(0,40,100,0.4);
+  color:var(--dim);
+  font-family:'Exo 2',sans-serif;
+  font-size:.6rem; cursor:pointer;
+  transition:all .2s;
+  letter-spacing:.06em;
+  white-space:nowrap;
+}
+.hdr-btn.on { background:rgba(0,150,80,.2); border-color:var(--green); color:var(--green); }
+.hdr-btn.install-btn { border-color:var(--accent); color:var(--accent); display:none; }
+.hdr-btn.install-btn.show { display:block; }
+
+/* ── TABS ── */
+.tabs {
+  display:flex;
+  border-bottom:1px solid rgba(13,79,138,.5);
+  background:rgba(8,15,30,.9);
+  flex-shrink:0;
+}
+.tab {
+  flex:1; padding:8px 4px;
+  text-align:center;
+  font-size:.62rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--dim);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all .2s;
+  font-family:'Exo 2',sans-serif;
+}
+.tab.active { color:var(--glow); border-bottom-color:var(--glow); }
+
+/* ── QUICK ACTIONS ── */
+.quick-bar {
+  display:flex; gap:6px; padding:8px 12px;
+  overflow-x:auto; scrollbar-width:none;
+  border-bottom:1px solid rgba(13,79,138,.3);
+  background:rgba(5,12,24,.8);
+  flex-shrink:0;
+}
+.quick-bar::-webkit-scrollbar{display:none}
+.qb { flex-shrink:0; padding:5px 12px; border:1px solid var(--border); border-radius:18px;
+  background:rgba(0,80,160,.1); color:var(--text); font-family:'Exo 2',sans-serif;
+  font-size:.68rem; cursor:pointer; transition:all .2s; white-space:nowrap; }
+.qb:active { background:rgba(0,150,255,.25); border-color:var(--glow); }
+
+/* ── CHAT ── */
+#chatPanel {
+  flex:1; overflow-y:auto; padding:12px;
+  display:flex; flex-direction:column; gap:12px;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+#chatPanel::-webkit-scrollbar{width:3px}
+#chatPanel::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+.msg { max-width:90%; animation:fadeUp .25s ease; }
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot { align-self:flex-start; }
+.msg.user { align-self:flex-end; }
+.msg-lbl { font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:3px; }
+.msg.bot .msg-lbl { color:var(--glow); }
+.msg.user .msg-lbl { color:var(--accent); text-align:right; }
+.bubble {
+  padding:10px 14px; line-height:1.6; font-size:.85rem;
+  border-radius:2px 14px 14px 14px;
+}
+.msg.bot .bubble {
+  background:linear-gradient(135deg,rgba(0,60,130,.5),rgba(0,30,80,.7));
+  border:1px solid rgba(0,150,255,.2); border-left:2px solid var(--glow);
+  color:var(--white);
+}
+.msg.user .bubble {
+  background:linear-gradient(135deg,rgba(180,70,0,.3),rgba(100,40,0,.5));
+  border:1px solid rgba(255,100,0,.3); border-right:2px solid var(--accent);
+  color:var(--white); border-radius:14px 2px 14px 14px; text-align:right;
+}
+
+/* image in bubble */
+.bubble img.msg-img { max-width:100%; border-radius:8px; margin-top:6px; display:block; }
+
+/* ── TYPING ── */
+.typing {
+  align-self:flex-start; display:flex; align-items:center; gap:4px;
+  padding:8px 12px;
+  background:rgba(0,40,100,.4);
+  border:1px solid rgba(0,100,200,.2); border-left:2px solid var(--glow);
+  border-radius:2px 14px 14px 14px;
+}
+.typing span { width:5px;height:5px;border-radius:50%;background:var(--glow);animation:bounce 1.2s ease infinite; }
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ── INPUT ── */
+.input-row {
+  padding:10px 12px;
+  border-top:1px solid var(--border);
+  background:rgba(5,12,24,.97);
+  display:flex; gap:8px; align-items:flex-end;
+  flex-shrink:0;
+}
+#userInput {
+  flex:1; background:rgba(0,30,70,.6); border:1px solid var(--border);
+  border-radius:12px; padding:9px 12px; color:var(--white);
+  font-family:'Exo 2',sans-serif; font-size:.88rem;
+  outline:none; resize:none; min-height:40px; max-height:110px;
+  transition:border-color .2s; line-height:1.4; overflow-y:auto;
+}
+#userInput::placeholder{color:var(--dim)}
+#userInput:focus{border-color:var(--glow);box-shadow:0 0 10px rgba(0,150,255,.15)}
+
+.icon-btn {
+  width:40px;height:40px; border-radius:50%;
+  border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all .2s;
+}
+#micBtn { background:linear-gradient(135deg,#1a0040,#330066); border:1px solid rgba(150,0,255,.4); }
+#micBtn svg { fill:#bb88ff; width:17px;height:17px; }
+#micBtn.listening {
+  background:linear-gradient(135deg,#440000,#880000);
+  border-color:rgba(255,50,50,.6);
+  box-shadow:0 0 18px rgba(255,0,0,.5);
+  animation:micPulse .8s ease-in-out infinite;
+}
+#micBtn.listening svg { fill:#ff7777; }
+@keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+#camBtn { background:linear-gradient(135deg,#001a40,#003366); border:1px solid rgba(0,150,255,.4); }
+#camBtn svg { fill:#66bbff; width:17px;height:17px; }
+
+#sendBtn { background:linear-gradient(135deg,#0055cc,#0088ff); box-shadow:0 0 10px rgba(0,100,255,.35); }
+#sendBtn svg { fill:white; width:17px;height:17px; }
+
+/* ── PPTX TAB ── */
+#pptxPanel {
+  flex:1; overflow-y:auto; padding:14px;
+  display:none; flex-direction:column; gap:12px;
+  scrollbar-width:thin;
+}
+#pptxPanel.active { display:flex; }
+
+.pptx-card {
+  background:rgba(0,40,90,.3);
+  border:1px solid rgba(0,100,200,.25);
+  border-radius:12px; padding:14px;
+}
+.pptx-card h3 { font-family:'Orbitron',sans-serif; font-size:.7rem; letter-spacing:.12em; color:var(--glow); margin-bottom:10px; }
+
+.pptx-input {
+  width:100%; background:rgba(0,20,60,.6); border:1px solid var(--border);
+  border-radius:8px; padding:9px 11px; color:var(--white);
+  font-family:'Exo 2',sans-serif; font-size:.82rem; outline:none;
+  resize:vertical; min-height:38px;
+}
+.pptx-input::placeholder{color:var(--dim)}
+.pptx-input:focus{border-color:var(--glow)}
+
+.pptx-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+
+.pptx-select {
+  flex:1; min-width:120px;
+  background:rgba(0,20,60,.7); border:1px solid var(--border);
+  border-radius:8px; padding:7px 10px; color:var(--white);
+  font-family:'Exo 2',sans-serif; font-size:.78rem; outline:none;
+}
+
+.action-btn {
+  padding:9px 18px; border-radius:10px;
+  border:none; cursor:pointer;
+  font-family:'Exo 2',sans-serif; font-size:.78rem;
+  font-weight:500; letter-spacing:.06em;
+  transition:all .2s;
+}
+.btn-primary { background:linear-gradient(135deg,#0055cc,#0088ff); color:white; }
+.btn-primary:hover { box-shadow:0 0 14px rgba(0,150,255,.5); }
+.btn-success { background:linear-gradient(135deg,#006633,#00aa55); color:white; }
+.btn-success:hover { box-shadow:0 0 14px rgba(0,200,100,.4); }
+.btn-purple { background:linear-gradient(135deg,#440088,#7700cc); color:white; }
+.btn-purple:hover { box-shadow:0 0 14px rgba(150,0,255,.4); }
+
+#pptxPreview {
+  background:rgba(0,20,50,.5); border:1px solid rgba(0,100,200,.2);
+  border-radius:10px; padding:12px; min-height:60px;
+  color:var(--text); font-size:.8rem; line-height:1.7;
+  white-space:pre-wrap; display:none;
+}
+#pptxPreview.show { display:block; }
+
+.slide-preview {
+  background:rgba(0,30,80,.4); border:1px solid rgba(0,100,200,.3);
+  border-radius:8px; padding:10px; margin-top:8px;
+}
+.slide-num { font-family:'Orbitron',sans-serif; font-size:.55rem; color:var(--glow); letter-spacing:.12em; margin-bottom:4px; }
+.slide-title { font-size:.82rem; font-weight:600; color:var(--white); margin-bottom:4px; }
+.slide-body { font-size:.74rem; color:var(--text); line-height:1.6; }
+
+/* ── NOTES TAB ── */
+#notesPanel {
+  flex:1; overflow-y:auto; padding:12px;
+  display:none; flex-direction:column; gap:10px;
+}
+#notesPanel.active { display:flex; }
+
+.notes-add { display:flex; gap:8px; }
+.notes-add input {
+  flex:1; background:rgba(0,20,60,.6); border:1px solid var(--border);
+  border-radius:10px; padding:8px 12px; color:var(--white);
+  font-family:'Exo 2',sans-serif; font-size:.82rem; outline:none;
+}
+.notes-add input:focus { border-color:var(--glow); }
+
+.note-item, .reminder-item, .task-item {
+  display:flex; align-items:center; gap:8px; padding:9px 12px;
+  background:rgba(0,30,80,.3); border:1px solid rgba(0,80,180,.2);
+  border-radius:10px; animation:fadeUp .2s ease;
+}
+.item-dot { width:7px;height:7px;border-radius:50%;flex-shrink:0; }
+.dot-b{background:var(--glow);box-shadow:0 0 4px var(--glow)}
+.dot-o{background:var(--accent);box-shadow:0 0 4px var(--accent)}
+.dot-g{background:var(--green);box-shadow:0 0 4px var(--green)}
+.item-text { flex:1; font-size:.8rem; color:var(--white); }
+.item-meta { font-size:.65rem; color:var(--dim); }
+.item-del { background:none;border:none;color:var(--dim);cursor:pointer;font-size:.85rem;padding:0 3px;transition:color .15s; }
+.item-del:hover { color:var(--red); }
+
+.section-head {
+  font-family:'Orbitron',sans-serif; font-size:.6rem;
+  letter-spacing:.14em; color:var(--glow);
+  text-transform:uppercase; padding:4px 0 2px;
+  border-bottom:1px solid rgba(0,100,200,.2);
+}
+
+/* ── SPEAKING BADGE ── */
+#speakBadge {
+  position:fixed; bottom:72px; left:50%; transform:translateX(-50%);
+  background:rgba(0,80,180,.85); border:1px solid var(--glow);
+  border-radius:20px; padding:5px 14px;
+  font-size:.65rem; letter-spacing:.1em; color:var(--white);
+  z-index:200; display:none; align-items:center; gap:7px;
+  backdrop-filter:blur(8px); white-space:nowrap;
+}
+#speakBadge.on { display:flex; }
+.swave { display:flex;align-items:center;gap:2px;height:12px; }
+.swave span { width:3px;background:var(--glow);border-radius:2px;animation:sw .8s ease-in-out infinite; }
+.swave span:nth-child(1){height:3px;animation-delay:0s}
+.swave span:nth-child(2){height:9px;animation-delay:.1s}
+.swave span:nth-child(3){height:12px;animation-delay:.2s}
+.swave span:nth-child(4){height:9px;animation-delay:.3s}
+.swave span:nth-child(5){height:3px;animation-delay:.4s}
+@keyframes sw{0%,100%{transform:scaleY(.4);opacity:.5}50%{transform:scaleY(1);opacity:1}}
+
+/* camera modal */
+#camModal {
+  display:none; position:fixed; inset:0; z-index:300;
+  background:rgba(0,0,0,.92); flex-direction:column;
+  align-items:center; justify-content:center; gap:14px; padding:20px;
+}
+#camModal.on { display:flex; }
+#camPreview { width:100%; max-width:360px; border-radius:12px; border:1px solid var(--glow); }
+.cam-row { display:flex; gap:10px; }
+
+/* PWA install banner */
+#installBanner {
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:400;
+  background:linear-gradient(135deg,rgba(0,40,100,.97),rgba(0,20,60,.97));
+  border-top:1px solid var(--glow); padding:14px 16px;
+  align-items:center; gap:12px;
+}
+#installBanner.show { display:flex; }
+#installBanner p { flex:1; font-size:.78rem; color:var(--text); line-height:1.5; }
+#installBanner p strong { color:var(--glow); }
+
+@media(min-width:600px){
+  #appShell{max-width:480px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+<div id="appShell">
+
+  <!-- HEADER -->
+  <header>
+    <div class="arc"></div>
+    <div class="logo-text">
+      <h1>YAVUZBOT</h1>
+      <p>Kişisel YZ Asistanı</p>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn" id="voiceBtn" onclick="toggleVoice()">🔊 Ses</button>
+      <button class="hdr-btn install-btn" id="installBtn" onclick="installPWA()">📲 Kur</button>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('chat')">💬 Sohbet</div>
+    <div class="tab" onclick="switchTab('pptx')">📊 Sunum</div>
+    <div class="tab" onclick="switchTab('notes')">📋 Notlar</div>
+  </div>
+
+  <!-- QUICK BAR (chat only) -->
+  <div class="quick-bar" id="quickBar">
+    <button class="qb" onclick="qs('Saat kaç?')">🕐 Saat</button>
+    <button class="qb" onclick="qs('Hava durumu nasıl?')">🌤 Hava</button>
+    <button class="qb" onclick="qs('Beni motive et')">⚡ Motivasyon</button>
+    <button class="qb" onclick="qs('Beni teselli et')">💙 Teselli</button>
+    <button class="qb" onclick="qs('Matematik sorusu çözmek istiyorum')">➗ Matematik</button>
+    <button class="qb" onclick="qs('Hatırlatmalarımı söyle')">🔔 Hatırlatmalar</button>
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div id="chatPanel"></div>
+
+  <!-- PPTX PANEL -->
+  <div id="pptxPanel">
+    <div class="pptx-card">
+      <h3>⚡ Sunum Oluşturucu</h3>
+      <input class="pptx-input" id="pptxTopic" placeholder="Sunum konusu (örn: Yapay Zeka, Osmanlı Tarihi...)">
+      <div class="pptx-row">
+        <select class="pptx-select" id="pptxSlides">
+          <option value="5">5 Slayt</option>
+          <option value="8" selected>8 Slayt</option>
+          <option value="12">12 Slayt</option>
+          <option value="15">15 Slayt</option>
+        </select>
+        <select class="pptx-select" id="pptxLang">
+          <option value="Türkçe">Türkçe</option>
+          <option value="İngilizce">İngilizce</option>
+        </select>
+      </div>
+      <div class="pptx-row" style="margin-top:10px">
+        <button class="action-btn btn-primary" onclick="generatePPTX()">🤖 AI ile Oluştur</button>
+        <button class="action-btn btn-success" id="dlPPTXBtn" onclick="downloadPPTX()" style="display:none">📥 İndir (.txt)</button>
+      </div>
+    </div>
+    <div id="pptxPreview"></div>
+  </div>
+
+  <!-- NOTES PANEL -->
+  <div id="notesPanel">
+    <div class="section-head">🔔 Hatırlatmalar</div>
+    <div class="notes-add">
+      <input id="remInput" placeholder="Hatırlatma ekle...">
+      <input id="remTime" type="time" style="width:90px;background:rgba(0,20,60,.6);border:1px solid var(--border);border-radius:10px;padding:8px 8px;color:var(--white);font-family:'Exo 2',sans-serif;font-size:.78rem;outline:none">
+      <button class="action-btn btn-primary" style="padding:8px 12px" onclick="addReminder()">+</button>
+    </div>
+    <div id="reminderList"></div>
+
+    <div class="section-head" style="margin-top:6px">📝 Notlar</div>
+    <div class="notes-add">
+      <input id="noteInput" placeholder="Not ekle...">
+      <button class="action-btn btn-primary" style="padding:8px 12px" onclick="addNote()">+</button>
+    </div>
+    <div id="noteList"></div>
+
+    <div class="section-head" style="margin-top:6px">📚 Ödevler</div>
+    <div class="notes-add">
+      <input id="taskSubj" placeholder="Ders" style="max-width:100px">
+      <input id="taskTopic" placeholder="Konu / ödev">
+      <button class="action-btn btn-primary" style="padding:8px 12px" onclick="addTask()">+</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+
+  <!-- INPUT ROW -->
+  <div class="input-row" id="inputRow">
+    <button class="icon-btn" id="micBtn" onclick="toggleMic()">
+      <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zm5 10a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg>
+    </button>
+    <button class="icon-btn" id="camBtn" onclick="openCamera()">
+      <svg viewBox="0 0 24 24"><path d="M12 15.2A3.2 3.2 0 1 1 15.2 12 3.2 3.2 0 0 1 12 15.2zm8-11.2h-3.17L15 2H9L7.17 4H4A2 2 0 0 0 2 6v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg>
+    </button>
+    <textarea id="userInput" placeholder="Yaz veya mikrofona bas..." rows="1"></textarea>
+    <button class="icon-btn" id="sendBtn" onclick="sendMsg()">
+      <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+</div><!-- /appShell -->
+
+<!-- SPEAKING BADGE -->
+<div id="speakBadge">
+  <div class="swave"><span></span><span></span><span></span><span></span><span></span></div>
+  YavuzBot konuşuyor...
+</div>
+
+<!-- CAMERA MODAL -->
+<div id="camModal">
+  <video id="camPreview" autoplay playsinline muted></video>
+  <div class="cam-row">
+    <button class="action-btn btn-primary" onclick="capturePhoto()">📸 Çek & Gönder</button>
+    <button class="action-btn" style="background:rgba(100,0,0,.5);color:var(--red);border:1px solid var(--red)" onclick="closeCamera()">✕ Kapat</button>
+  </div>
+  <p style="color:var(--dim);font-size:.7rem;text-align:center">Matematik sorunuzu kameraya gösterin</p>
+  <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileInput(event)">
+  <button class="action-btn" style="background:rgba(0,40,80,.6);color:var(--text);border:1px solid var(--border);font-size:.7rem" onclick="document.getElementById('fileInput').click()">📁 Galeriden seç</button>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <p><strong>YavuzBot'u</strong> ana ekranına ekle, uygulama gibi kullan!</p>
+  <button class="action-btn btn-primary" onclick="installPWA()" style="font-size:.72rem;padding:8px 14px">Kur</button>
+  <button onclick="document.getElementById('installBanner').classList.remove('show')" style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:1rem">✕</button>
+</div>
+
+<canvas id="snapCanvas" style="display:none"></canvas>
+
+<script>
+// ══════════════════════════════
+//  CONFIG
+// ══════════════════════════════
+const GEMINI_KEY = 'AQ.Ab8RN6LQXlGHkNs9gc3pggGT5LJcVn1N16EEYfuPMgcdt7qeAA';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`;
+
+async function callGemini(systemPrompt, messages, maxTokens=1200) {
+  const contents = messages.map(m => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: Array.isArray(m.content)
+      ? m.content.map(c => c.type==='image'
+          ? {inlineData:{mimeType:c.source.media_type, data:c.source.data}}
+          : {text:c.text||''})
+      : [{text: String(m.content||'')}]
+  }));
+
+  const body = {
+    system_instruction: systemPrompt ? {parts:[{text:systemPrompt}]} : undefined,
+    contents,
+    generationConfig:{ maxOutputTokens:maxTokens, temperature:0.9 }
+  };
+
+  const res = await fetch(GEMINI_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Yanıt alınamadı efendim.';
+}
+
+// ══════════════════════════════
+//  STATE
+// ══════════════════════════════
+let reminders = JSON.parse(localStorage.getItem('yb_rem') || '[]');
+let notes     = JSON.parse(localStorage.getItem('yb_notes') || '[]');
+let tasks     = JSON.parse(localStorage.getItem('yb_tasks') || '[]');
+let history   = [];
+let voiceOn   = true;
+let listening = false;
+let recog     = null;
+let synth     = window.speechSynthesis;
+let trVoice   = null;
+let deferredPrompt = null;
+let camStream = null;
+let pptxSlides = [];
+let currentTab = 'chat';
+
+// ══════════════════════════════
+//  SAVE / RENDER
+// ══════════════════════════════
+function save() {
+  localStorage.setItem('yb_rem',   JSON.stringify(reminders));
+  localStorage.setItem('yb_notes', JSON.stringify(notes));
+  localStorage.setItem('yb_tasks', JSON.stringify(tasks));
+}
+
+function renderNotes() {
+  const rl = document.getElementById('reminderList');
+  const nl = document.getElementById('noteList');
+  const tl = document.getElementById('taskList');
+
+  rl.innerHTML = reminders.map((r,i) => `
+    <div class="reminder-item">
+      <span class="item-dot dot-o"></span>
+      <span class="item-text">${r.text}</span>
+      ${r.time ? `<span class="item-meta">${r.time}</span>` : ''}
+      <button class="item-del" onclick="delItem('rem',${i})">✕</button>
+    </div>`).join('') || '<p style="color:var(--dim);font-size:.75rem;padding:4px 0">Hatırlatma yok</p>';
+
+  nl.innerHTML = notes.map((n,i) => `
+    <div class="note-item">
+      <span class="item-dot dot-b"></span>
+      <span class="item-text">${n.text}</span>
+      <button class="item-del" onclick="delItem('note',${i})">✕</button>
+    </div>`).join('') || '<p style="color:var(--dim);font-size:.75rem;padding:4px 0">Not yok</p>';
+
+  tl.innerHTML = tasks.map((t,i) => `
+    <div class="task-item">
+      <span class="item-dot dot-g"></span>
+      <span class="item-text"><b>${t.subject}</b>: ${t.topic}</span>
+      <button class="item-del" onclick="delItem('task',${i})">✕</button>
+    </div>`).join('') || '<p style="color:var(--dim);font-size:.75rem;padding:4px 0">Ödev yok</p>';
+}
+
+function addReminder() {
+  const t = document.getElementById('remInput').value.trim();
+  const tm = document.getElementById('remTime').value;
+  if (!t) return;
+  reminders.push({text:t, time:tm}); save(); renderNotes();
+  document.getElementById('remInput').value = '';
+  document.getElementById('remTime').value = '';
+}
+function addNote() {
+  const t = document.getElementById('noteInput').value.trim();
+  if (!t) return;
+  notes.push({text:t}); save(); renderNotes();
+  document.getElementById('noteInput').value = '';
+}
+function addTask() {
+  const s = document.getElementById('taskSubj').value.trim();
+  const tp = document.getElementById('taskTopic').value.trim();
+  if (!s||!tp) return;
+  tasks.push({subject:s, topic:tp}); save(); renderNotes();
+  document.getElementById('taskSubj').value = '';
+  document.getElementById('taskTopic').value = '';
+}
+function delItem(type, i) {
+  if (type==='rem') reminders.splice(i,1);
+  else if (type==='note') notes.splice(i,1);
+  else tasks.splice(i,1);
+  save(); renderNotes();
+}
+
+// ══════════════════════════════
+//  TABS
+// ══════════════════════════════
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['chat','pptx','notes'][i] === name);
+  });
+  document.getElementById('chatPanel').style.display  = name==='chat'  ? 'flex' : 'none';
+  document.getElementById('pptxPanel').classList.toggle('active', name==='pptx');
+  document.getElementById('notesPanel').classList.toggle('active', name==='notes');
+  document.getElementById('quickBar').style.display   = name==='chat'  ? 'flex' : 'none';
+  document.getElementById('inputRow').style.display   = name==='chat'  ? 'flex' : 'none';
+  if (name==='notes') renderNotes();
+}
+
+// ══════════════════════════════
+//  CHAT
+// ══════════════════════════════
+const SYSTEM = `Sen YavuzBot'sun — kullanıcının sadık kişisel yapay zeka asistanısın. Iron Man'deki JARVIS gibi zeki, saygılı ve yeteneklisin.
+
+KİŞİLİK: Daima "Efendim" veya saygılı hitapla başla. Kısa ve net ol. Duygusal anlarda sıcak ve teselli edici ol.
+
+YETENEKLERİN:
+- Anlık saat, tarih bilgisi
+- Hava durumu (genel bilgi ver, konum erişimin yok ama mevsime göre tahmin yap)
+- Hatırlatma/not/ödev yönetimi (kullanıcı seni bilgilendirirse)
+- Matematik çözme — fotoğraftan gelen soruları adım adım çöz
+- Ödev yardımı, konu anlatımı
+- Motivasyon ve teselli
+- Genel sohbet
+
+ÖZEL: Kullanıcı matematikten bahsederse, adım adım detaylı çöz.
+Kısa, zeki ve yararlı ol. Türkçe konuş.`;
+
+function ctx() {
+  const now = new Date();
+  return `[${now.toLocaleDateString('tr-TR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} — ${now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}]
+Hatırlatmalar: ${reminders.map(r=>r.text+(r.time?' ('+r.time+')':'')).join(', ')||'Yok'}
+Notlar: ${notes.map(n=>n.text).join(', ')||'Yok'}
+Ödevler: ${tasks.map(t=>t.subject+': '+t.topic).join(', ')||'Yok'}`;
+}
+
+function addMsg(role, html, imgSrc) {
+  const panel = document.getElementById('chatPanel');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const lbl = document.createElement('div');
+  lbl.className = 'msg-lbl';
+  lbl.textContent = role==='bot' ? '⚡ YAVUZBOT' : '👤 SİZ';
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = html.replace(/\n/g,'<br>');
+  if (imgSrc) {
+    const img = document.createElement('img');
+    img.src = imgSrc; img.className = 'msg-img';
+    bub.appendChild(img);
+  }
+  div.appendChild(lbl); div.appendChild(bub);
+  panel.appendChild(div);
+  panel.scrollTop = panel.scrollHeight;
+  return bub;
+}
+
+function showTyping() {
+  const panel = document.getElementById('chatPanel');
+  const d = document.createElement('div');
+  d.className='typing'; d.id='typer';
+  d.innerHTML='<span></span><span></span><span></span>';
+  panel.appendChild(d); panel.scrollTop=panel.scrollHeight;
+}
+function hideTyping() { const e=document.getElementById('typer'); if(e)e.remove(); }
+
+async function sendMsg(imgBase64) {
+  const inp = document.getElementById('userInput');
+  const text = inp.value.trim();
+  if (!text && !imgBase64) return;
+
+  const displayText = text || '📸 Matematik sorusu (fotoğraf)';
+  addMsg('user', displayText, imgBase64 ? 'data:image/jpeg;base64,'+imgBase64 : null);
+  inp.value = ''; inp.style.height='auto';
+
+  // Build content
+  let userContent;
+  if (imgBase64) {
+    userContent = [
+      { type:'image', source:{ type:'base64', media_type:'image/jpeg', data:imgBase64 } },
+      { type:'text', text: text || 'Bu matematik sorusunu adım adım çöz. Tüm işlemleri Türkçe açıkla.' }
+    ];
+  } else {
+    userContent = text;
+  }
+
+  history.push({ role:'user', content: userContent });
+  showTyping();
+
+  try {
+    const msgs = [
+      { role:'user', content: ctx() },
+      { role:'assistant', content: 'Anlıyorum efendim.' },
+      ...history
+    ];
+
+    let reply;
+    try {
+      reply = await callGemini(SYSTEM, msgs, 1200);
+    } catch(apiErr) {
+      hideTyping();
+      addMsg('bot', `Hata: ${apiErr.message}`);
+      return;
+    }
+    hideTyping();
+    history.push({ role:'assistant', content: reply });
+    if (history.length > 24) history = history.slice(-20);
+
+    addMsg('bot', reply);
+    speakText(reply);
+
+  } catch(e) {
+    hideTyping();
+    addMsg('bot', 'Bağlantı hatası oluştu efendim. İnternet bağlantınızı kontrol edin.');
+  }
+}
+
+function qs(t) { document.getElementById('userInput').value=t; sendMsg(); }
+
+// ══════════════════════════════
+//  VOICE INPUT
+// ══════════════════════════════
+function setupRecog() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang='tr-TR'; r.continuous=false; r.interimResults=false;
+  r.onresult = e => {
+    document.getElementById('userInput').value = e.results[0][0].transcript;
+    stopMic(); sendMsg();
+  };
+  r.onerror = r.onend = () => stopMic();
+  return r;
+}
+
+function toggleMic() { listening ? stopMic() : startMic(); }
+
+function startMic() {
+  synth.cancel();
+  if (!recog) recog = setupRecog();
+  if (!recog) { addMsg('bot','Tarayıcınız sesli girişi desteklemiyor efendim. Chrome kullanın.'); return; }
+  try {
+    recog.start(); listening=true;
+    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('userInput').placeholder='🔴 Sizi dinliyorum...';
+  } catch(e) { stopMic(); }
+}
+
+function stopMic() {
+  listening=false;
+  if(recog){try{recog.stop()}catch(e){}}
+  document.getElementById('micBtn').classList.remove('listening');
+  document.getElementById('userInput').placeholder='Yaz veya mikrofona bas...';
+}
+
+// ══════════════════════════════
+//  VOICE OUTPUT (TTS)
+// ══════════════════════════════
+function loadVoices() {
+  trVoice = synth.getVoices().find(v=>v.lang.startsWith('tr')) || null;
+}
+try { if(synth) { synth.onvoiceschanged = loadVoices; loadVoices(); } } catch(e) {}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const btn = document.getElementById('voiceBtn');
+  btn.textContent = voiceOn ? '🔊 Ses' : '🔇 Ses';
+  btn.classList.toggle('on', voiceOn);
+  if (!voiceOn) synth.cancel();
+}
+
+function speakText(raw) {
+  if (!voiceOn) return;
+  synth.cancel();
+  const clean = raw.replace(/<[^>]+>/g,' ').replace(/\{[\s\S]*?\}/g,'').replace(/\s+/g,' ').trim();
+  if (!clean) return;
+  const badge = document.getElementById('speakBadge');
+  badge.classList.add('on');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang='tr-TR'; u.rate=1.0; u.pitch=1.0;
+  if (trVoice) u.voice=trVoice;
+  u.onend = u.onerror = () => badge.classList.remove('on');
+  synth.speak(u);
+}
+
+// ══════════════════════════════
+//  CAMERA / MATH
+// ══════════════════════════════
+async function openCamera() {
+  const modal = document.getElementById('camModal');
+  modal.classList.add('on');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    document.getElementById('camPreview').srcObject = camStream;
+  } catch(e) {
+    modal.classList.remove('on');
+    addMsg('bot','Kamera erişimi reddedildi efendim. Galeriden fotoğraf seçebilirsiniz.');
+    document.getElementById('fileInput').click();
+  }
+}
+
+function closeCamera() {
+  document.getElementById('camModal').classList.remove('on');
+  if (camStream) { camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+}
+
+function capturePhoto() {
+  const video = document.getElementById('camPreview');
+  const canvas = document.getElementById('snapCanvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  const b64 = canvas.toDataURL('image/jpeg',.85).split(',')[1];
+  closeCamera();
+  switchTab('chat');
+  sendMsg(b64);
+}
+
+function handleFileInput(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const b64 = ev.target.result.split(',')[1];
+    closeCamera();
+    switchTab('chat');
+    sendMsg(b64);
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+
+// ══════════════════════════════
+//  PPTX GENERATOR
+// ══════════════════════════════
+async function generatePPTX() {
+  const topic = document.getElementById('pptxTopic').value.trim();
+  if (!topic) { alert('Lütfen bir konu girin!'); return; }
+  const count = document.getElementById('pptxSlides').value;
+  const lang  = document.getElementById('pptxLang').value;
+
+  const preview = document.getElementById('pptxPreview');
+  preview.classList.add('show');
+  preview.innerHTML = '<div class="typing" style="display:inline-flex"><span></span><span></span><span></span></div> Sunum hazırlanıyor...';
+
+  try {
+    const pptxPrompt = `Sen bir sunum uzmanısın. "${topic}" konusunda ${lang} dilinde, ${count} slaytlık profesyonel sunum içeriği üret. SADECE JSON döndür, markdown kullanma. Format: {"title":"Başlık","slides":[{"num":1,"title":"Slayt Başlığı","content":"• Madde 1
+• Madde 2
+• Madde 3","notes":"Not"}]}`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        contents:[{role:'user', parts:[{text: pptxPrompt}]}],
+        generationConfig:{ maxOutputTokens:2000, temperature:0.7 }
+      })
+    });
+    const data = await res.json();
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    raw = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    pptxSlides = parsed.slides;
+
+    let html = `<div style="font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--glow);letter-spacing:.12em;margin-bottom:12px">📊 ${parsed.title}</div>`;
+    pptxSlides.forEach(s => {
+      html += `<div class="slide-preview">
+        <div class="slide-num">SLAYT ${s.num}</div>
+        <div class="slide-title">${s.title}</div>
+        <div class="slide-body">${s.content.replace(/\n/g,'<br>')}</div>
+      </div>`;
+    });
+    preview.innerHTML = html;
+    document.getElementById('dlPPTXBtn').style.display = 'inline-block';
+
+  } catch(e) {
+    preview.innerHTML = '<span style="color:var(--red)">Hata oluştu. Tekrar deneyin.</span>';
+  }
+}
+
+function downloadPPTX() {
+  if (!pptxSlides.length) return;
+  const topic = document.getElementById('pptxTopic').value.trim() || 'Sunum';
+
+  // Build a text-based PowerPoint outline (real .pptx needs a library not available here)
+  let content = `YAVUZBOT SUNUM - ${topic.toUpperCase()}\n${'='.repeat(50)}\n\n`;
+  pptxSlides.forEach(s => {
+    content += `SLAYT ${s.num}: ${s.title}\n${'-'.repeat(40)}\n${s.content}\n\n`;
+    if (s.notes) content += `[Konuşmacı Notu]: ${s.notes}\n\n`;
+  });
+  content += `\nOluşturuldu: ${new Date().toLocaleString('tr-TR')} | YavuzBot`;
+
+  const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${topic}_sunum.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ══════════════════════════════
+//  PWA INSTALL
+// ══════════════════════════════
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').classList.add('show');
+  setTimeout(() => document.getElementById('installBanner').classList.add('show'), 3000);
+});
+
+async function installPWA() {
+  document.getElementById('installBanner').classList.remove('show');
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').classList.remove('show');
+  } else {
+    addMsg('bot','Tarayıcı menüsünden "Ana ekrana ekle" seçeneğini kullanın efendim. iOS Safari\'de paylaş butonuna basıp "Ana Ekrana Ekle" deyin.');
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  addMsg('bot','YavuzBot başarıyla kuruldu efendim! Artık ana ekranınızdan açabilirsiniz. ⚡');
+});
+
+// ══════════════════════════════
+//  INPUT AUTO-RESIZE & ENTER
+// ══════════════════════════════
+const inp = document.getElementById('userInput');
+inp.addEventListener('input', function() {
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,110)+'px';
+});
+inp.addEventListener('keydown', e => {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+
+// ══════════════════════════════
+//  NOTES ENTER KEY
+// ══════════════════════════════
+document.getElementById('remInput').addEventListener('keydown', e => e.key==='Enter' && addReminder());
+document.getElementById('noteInput').addEventListener('keydown', e => e.key==='Enter' && addNote());
+document.getElementById('taskTopic').addEventListener('keydown', e => e.key==='Enter' && addTask());
+
+// ══════════════════════════════
+//  SERVICE WORKER
+// ══════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// ══════════════════════════════
+//  WELCOME
+// ══════════════════════════════
+window.addEventListener('load', () => {
+  switchTab('chat');
+  setTimeout(() => {
+    const h = new Date().getHours();
+    const greet = h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
+    addMsg('bot', `${greet} efendim! Ben YavuzBot — kişisel yapay zeka asistanınız. ⚡\n\n🎙 Mikrofona basarak sesli konuşabilirsiniz\n📸 Kamera ile matematik sorusu çözebilirsiniz\n📊 Sunum sekmesinden slayt oluşturabilirsiniz\n📋 Notlar sekmesinden hatırlatma ekleyebilirsiniz\n\nNasıl yardımcı olabilirim?`);
+  }, 400);
+});
+</script>
+</body>
+</html>
